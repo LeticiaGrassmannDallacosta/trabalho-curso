@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, users, clients, Client, InsertClient } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +89,88 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+export async function getClientsByUserId(userId: number) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get clients: database not available");
+    return [];
+  }
+
+  try {
+    const result = await db.select().from(clients).where(eq(clients.userId, userId));
+    return result;
+  } catch (error) {
+    console.error("[Database] Failed to get clients:", error);
+    throw error;
+  }
+}
+
+export async function getClientById(id: number, userId: number) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get client: database not available");
+    return undefined;
+  }
+
+  try {
+    const result = await db.select().from(clients).where(
+      and(eq(clients.id, id), eq(clients.userId, userId))
+    ).limit(1);
+    return result.length > 0 ? result[0] : undefined;
+  } catch (error) {
+    console.error("[Database] Failed to get client:", error);
+    throw error;
+  }
+}
+
+export async function createClient(client: InsertClient) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot create client: database not available");
+    return undefined;
+  }
+
+  try {
+    const result = await db.insert(clients).values(client);
+    return result;
+  } catch (error) {
+    console.error("[Database] Failed to create client:", error);
+    throw error;
+  }
+}
+
+export async function updateClient(id: number, userId: number, data: Partial<InsertClient>) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot update client: database not available");
+    return undefined;
+  }
+
+  try {
+    const result = await db.update(clients).set(data).where(
+      and(eq(clients.id, id), eq(clients.userId, userId))
+    );
+    return result;
+  } catch (error) {
+    console.error("[Database] Failed to update client:", error);
+    throw error;
+  }
+}
+
+export async function deleteClient(id: number, userId: number) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot delete client: database not available");
+    return undefined;
+  }
+
+  try {
+    const result = await db.delete(clients).where(
+      and(eq(clients.id, id), eq(clients.userId, userId))
+    );
+    return result;
+  } catch (error) {
+    console.error("[Database] Failed to delete client:", error);
+    throw error;
+  }
+}
