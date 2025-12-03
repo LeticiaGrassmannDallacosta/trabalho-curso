@@ -27,7 +27,7 @@
 - [x] Adicionar informações sobre banco de dados e configurações
 
 ## Fase 5: Entregáveis Finais
-- [ ] Organizar código no repositório Git
-- [ ] Criar arquivo PDF com informações de entrega
-- [ ] Compilar lista de integrantes do grupo
-- [ ] Adicionar links do Git no PDF
+- [x] Organizar código no repositório Git
+- [x] Criar arquivo PDF com informações de entrega
+- [x] Compilar lista de integrantes do grupo
+- [x] Adicionar links do Git no PDF
